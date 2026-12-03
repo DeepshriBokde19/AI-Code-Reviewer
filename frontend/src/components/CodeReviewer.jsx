@@ -44,7 +44,7 @@ function App() {
 
       
 const response = await axios.post(
-  "http://localhost:3000/ai/get-response",
+  "https://ai-code-reviewer-w203.onrender.com/ai/get-response",
   { code }
 );
 
