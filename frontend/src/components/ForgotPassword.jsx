@@ -2,21 +2,25 @@
 import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import axios from "axios";
+import { Loader2 } from "lucide-react";
 
 function ForgotPassword() {
   const navigate = useNavigate();
+
   const [email, setEmail] = useState("");
   const [error, setError] = useState("");
+  const [loading, setLoading] = useState(false);
 
   const handleSubmit = async (e) => {
     e.preventDefault();
     setError("");
+    setLoading(true);
 
     try {
-      const response = await axios.post(
-  `${import.meta.env.VITE_API_URL}/api/auth/forgot-password`,
-  { email }
-);
+      await axios.post(
+        `${import.meta.env.VITE_API_URL}/api/auth/forgot-password`,
+        { email }
+      );
 
       navigate("/reset-password", {
         state: { email }
@@ -26,6 +30,8 @@ function ForgotPassword() {
       setError(
         err.response?.data?.message || "Unable to send OTP"
       );
+    } finally {
+      setLoading(false);
     }
   };
 
@@ -42,6 +48,7 @@ function ForgotPassword() {
         </p>
 
         <form onSubmit={handleSubmit} className="space-y-5">
+
           <input
             type="email"
             placeholder="Email Address"
@@ -57,10 +64,19 @@ function ForgotPassword() {
 
           <button
             type="submit"
-            className="w-full rounded-lg bg-green-500 py-3 font-semibold text-black hover:bg-green-400 transition"
+            disabled={loading}
+            className="w-full rounded-lg bg-green-500 py-3 font-semibold text-black hover:bg-green-400 transition flex items-center justify-center gap-2 disabled:opacity-60 disabled:cursor-not-allowed"
           >
-            Send OTP
+            {loading ? (
+              <>
+                <Loader2 size={20} className="animate-spin" />
+                Sending OTP...
+              </>
+            ) : (
+              "Send OTP"
+            )}
           </button>
+
         </form>
 
         <p className="text-gray-400 text-center mt-6">

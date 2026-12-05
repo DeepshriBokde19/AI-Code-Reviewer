@@ -2,6 +2,7 @@
 import { useState } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import axios from "axios";
+import { Eye, EyeOff, Loader2 } from "lucide-react";
 
 function ResetPassword() {
   const navigate = useNavigate();
@@ -11,16 +12,20 @@ function ResetPassword() {
   const [otp, setOtp] = useState("");
   const [newPassword, setNewPassword] = useState("");
   const [error, setError] = useState("");
+  const [showPassword, setShowPassword] = useState(false);
+  const [loading, setLoading] = useState(false);
 
   const handleReset = async (e) => {
     e.preventDefault();
     setError("");
+    setLoading(true);
 
     try {
       const response = await axios.post(
-  `${import.meta.env.VITE_API_URL}/api/auth/reset-password`,
-  { email, otp, newPassword }
-);
+        `${import.meta.env.VITE_API_URL}/api/auth/reset-password`,
+        { email, otp, newPassword }
+      );
+
       alert(response.data.message || "Password reset successful!");
       navigate("/login");
 
@@ -28,6 +33,8 @@ function ResetPassword() {
       setError(
         err.response?.data?.message || "Password reset failed"
       );
+    } finally {
+      setLoading(false);
     }
   };
 
@@ -44,6 +51,7 @@ function ResetPassword() {
         </p>
 
         <form onSubmit={handleReset} className="space-y-5">
+
           <input
             type="email"
             placeholder="Email Address"
@@ -57,20 +65,30 @@ function ResetPassword() {
             type="text"
             placeholder="6-digit OTP"
             value={otp}
-            onChange={(e) => setOtp(e.target.value)}
+            onChange={(e) => setOtp(e.target.value.replace(/\D/g, ""))}
             required
             maxLength={6}
             className="w-full rounded-lg bg-[#071510] border border-green-900 p-3 text-white outline-none"
           />
 
-          <input
-            type="password"
-            placeholder="New Password"
-            value={newPassword}
-            onChange={(e) => setNewPassword(e.target.value)}
-            required
-            className="w-full rounded-lg bg-[#071510] border border-green-900 p-3 text-white outline-none"
-          />
+          <div className="relative">
+            <input
+              type={showPassword ? "text" : "password"}
+              placeholder="New Password"
+              value={newPassword}
+              onChange={(e) => setNewPassword(e.target.value)}
+              required
+              className="w-full rounded-lg bg-[#071510] border border-green-900 p-3 pr-12 text-white outline-none"
+            />
+
+            <button
+              type="button"
+              onClick={() => setShowPassword(!showPassword)}
+              className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 hover:text-green-400"
+            >
+              {showPassword ? <EyeOff size={20} /> : <Eye size={20} />}
+            </button>
+          </div>
 
           {error && (
             <p className="text-red-400 text-sm">{error}</p>
@@ -78,9 +96,17 @@ function ResetPassword() {
 
           <button
             type="submit"
-            className="w-full rounded-lg bg-green-500 py-3 font-semibold text-black hover:bg-green-400 transition"
+            disabled={loading}
+            className="w-full rounded-lg bg-green-500 py-3 font-semibold text-black hover:bg-green-400 transition disabled:opacity-60 disabled:cursor-not-allowed flex items-center justify-center gap-2"
           >
-            Reset Password
+            {loading ? (
+              <>
+                <Loader2 size={20} className="animate-spin" />
+                Resetting Password...
+              </>
+            ) : (
+              "Reset Password"
+            )}
           </button>
         </form>
 

@@ -2,6 +2,7 @@
 import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import axios from "axios";
+import { Eye, EyeOff, Loader2 } from "lucide-react";
 
 function Login() {
   const navigate = useNavigate();
@@ -13,6 +14,7 @@ function Login() {
 
   const [error, setError] = useState("");
   const [showPassword, setShowPassword] = useState(false);
+  const [loading, setLoading] = useState(false);
 
   const handleChange = (e) => {
     setFormData({
@@ -24,12 +26,13 @@ function Login() {
   const handleLogin = async (e) => {
     e.preventDefault();
     setError("");
+    setLoading(true);
 
     try {
       const response = await axios.post(
-  `${import.meta.env.VITE_API_URL}/api/auth/login`,
-  formData
-);
+        `${import.meta.env.VITE_API_URL}/api/auth/login`,
+        formData
+      );
 
       localStorage.setItem("token", response.data.token);
       navigate("/dashboard");
@@ -39,6 +42,8 @@ function Login() {
         err.response?.data?.message ||
         "Incorrect email or password"
       );
+    } finally {
+      setLoading(false);
     }
   };
 
@@ -56,6 +61,7 @@ function Login() {
 
         <form onSubmit={handleLogin} className="space-y-5">
 
+          {/* Email Field */}
           <input
             type="email"
             name="email"
@@ -66,8 +72,9 @@ function Login() {
             className="w-full rounded-lg bg-[#071510] border border-green-900 p-3 text-white outline-none"
           />
 
-          {/* Password field */}
+          {/* Password Field with Eye Icon */}
           <div className="relative">
+
             <input
               type={showPassword ? "text" : "password"}
               name="password"
@@ -81,25 +88,19 @@ function Login() {
             <button
               type="button"
               onClick={() => setShowPassword(!showPassword)}
-              className="absolute right-4 top-1/2 -translate-y-1/2 text-gray-400 hover:text-green-400"
+              className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 hover:text-green-400 transition"
               aria-label={showPassword ? "Hide password" : "Show password"}
             >
               {showPassword ? (
-                <svg xmlns="http://www.w3.org/2000/svg" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                  <path d="M9.88 9.88a3 3 0 1 0 4.24 4.24" />
-                  <path d="M10.73 5.08A10.43 10.43 0 0 1 12 5c5 0 9 7 9 7a13.16 13.16 0 0 1-2.16 2.88" />
-                  <path d="M6.61 6.61C3.6 8.3 2 12 2 12s4 7 10 7a9.7 9.7 0 0 0 4.39-1.05" />
-                  <path d="m2 2 20 20" />
-                </svg>
+                <EyeOff size={20} />
               ) : (
-                <svg xmlns="http://www.w3.org/2000/svg" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                  <path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7-10-7-10-7Z" />
-                  <circle cx="12" cy="12" r="3" />
-                </svg>
+                <Eye size={20} />
               )}
             </button>
+
           </div>
 
+          {/* Forgot Password */}
           <div className="text-right">
             <Link
               to="/forgot-password"
@@ -109,18 +110,29 @@ function Login() {
             </Link>
           </div>
 
+          {/* Error Message */}
           {error && (
             <p className="text-red-400 text-sm">
               {error}
             </p>
           )}
 
+          {/* Login Button with Loading */}
           <button
             type="submit"
-            className="w-full rounded-lg bg-green-500 py-3 font-semibold text-black hover:bg-green-400 transition"
+            disabled={loading}
+            className="w-full rounded-lg bg-green-500 py-3 font-semibold text-black hover:bg-green-400 transition flex items-center justify-center gap-2 disabled:opacity-60 disabled:cursor-not-allowed"
           >
-            Login
+            {loading ? (
+              <>
+                <Loader2 size={20} className="animate-spin" />
+                Logging in...
+              </>
+            ) : (
+              "Login"
+            )}
           </button>
+
         </form>
 
         <p className="text-gray-400 text-center mt-6">
