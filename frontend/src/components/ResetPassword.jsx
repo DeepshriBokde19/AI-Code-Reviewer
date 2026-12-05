@@ -18,10 +18,9 @@ function ResetPassword() {
 
     try {
       const response = await axios.post(
-        "http://localhost:3000/api/auth/reset-password",
-        { email, otp, newPassword }
-      );
-
+  `${import.meta.env.VITE_API_URL}/api/auth/reset-password`,
+  { email, otp, newPassword }
+);
       alert(response.data.message || "Password reset successful!");
       navigate("/login");
 

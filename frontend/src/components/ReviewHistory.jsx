@@ -38,15 +38,14 @@ function ReviewHistory() {
   try {
     const token = localStorage.getItem("token");
 
-    await axios.delete(
-      `http://localhost:3000/api/reviews/${id}`,
+    const response = await axios.get(
+      `${import.meta.env.VITE_API_URL}/api/reviews/history`,
       {
         headers: {
           Authorization: `Bearer ${token}`
         }
       }
     );
-
     setReviews((prev) =>
       prev.filter((item) => item._id !== id)
     );

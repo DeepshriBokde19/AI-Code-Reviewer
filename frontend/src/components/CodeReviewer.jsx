@@ -59,7 +59,7 @@ setReview(reviewText);
 const token = localStorage.getItem("token");
 
 await axios.post(
-  "http://localhost:3000/api/reviews/save",
+  `${import.meta.env.VITE_API_URL}/api/reviews/save`,
   {
     code,
     review: reviewText

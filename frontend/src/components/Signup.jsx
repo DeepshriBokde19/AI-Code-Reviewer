@@ -27,10 +27,9 @@ function Signup() {
 
     try {
       const response = await axios.post(
-        "http://localhost:3000/api/auth/signup",
-        formData
-      );
-
+  `${import.meta.env.VITE_API_URL}/api/auth/signup`,
+  formData
+);
       alert(response.data.message || "Signup successful!");
       navigate("/login");
 
