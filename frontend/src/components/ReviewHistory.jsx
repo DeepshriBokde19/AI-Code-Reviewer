@@ -6,12 +6,13 @@ function ReviewHistory() {
   const [reviews, setReviews] = useState([]);
   const [loading, setLoading] = useState(true);
 
+  // Fetch Review History
   const fetchReviews = async () => {
     try {
       const token = localStorage.getItem("token");
 
       const response = await axios.get(
-        "http://localhost:3000/api/reviews/history",
+        `${import.meta.env.VITE_API_URL}/api/reviews/history`,
         {
           headers: {
             Authorization: `Bearer ${token}`
@@ -31,32 +32,35 @@ function ReviewHistory() {
     fetchReviews();
   }, []);
 
+  // Delete Review
+  const handleDelete = async (id) => {
+    try {
+      const token = localStorage.getItem("token");
+
+      await axios.delete(
+        `${import.meta.env.VITE_API_URL}/api/reviews/${id}`,
+        {
+          headers: {
+            Authorization: `Bearer ${token}`
+          }
+        }
+      );
+
+      setReviews((prev) =>
+        prev.filter((item) => item._id !== id)
+      );
+
+      alert("Review deleted successfully!");
+
+    } catch (error) {
+      console.error("Delete failed:", error);
+      alert(error.response?.data?.message || "Failed to delete review");
+    }
+  };
+
   if (loading) {
     return <p className="text-gray-400">Loading history...</p>;
   }
-  const handleDelete = async (id) => {
-  try {
-    const token = localStorage.getItem("token");
-
-    const response = await axios.get(
-      `${import.meta.env.VITE_API_URL}/api/reviews/history`,
-      {
-        headers: {
-          Authorization: `Bearer ${token}`
-        }
-      }
-    );
-    setReviews((prev) =>
-      prev.filter((item) => item._id !== id)
-    );
-
-    alert("Review deleted successfully!");
-
-  } catch (error) {
-    console.error("Delete failed:", error);
-    alert("Failed to delete review");
-  }
-};
 
   return (
     <div className="mt-8 rounded-2xl border border-[#35483D] bg-[#111A18] p-6">
@@ -76,12 +80,13 @@ function ReviewHistory() {
               <p className="mb-2 text-xs text-gray-400">
                 {new Date(item.createdAt).toLocaleString()}
               </p>
+
               <button
-  onClick={() => handleDelete(item._id)}
-  className="mb-3 rounded-lg border border-red-500 px-3 py-1 text-xs text-red-400 hover:bg-red-500 hover:text-white transition"
->
-  Delete
-</button>
+                onClick={() => handleDelete(item._id)}
+                className="mb-3 rounded-lg border border-red-500 px-3 py-1 text-xs text-red-400 hover:bg-red-500 hover:text-white transition"
+              >
+                Delete
+              </button>
 
               <p className="mb-3 text-sm text-green-400">
                 Submitted Code:
