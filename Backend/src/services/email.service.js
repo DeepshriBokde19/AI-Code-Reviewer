@@ -1,29 +1,12 @@
 
-const nodemailer = require("nodemailer");
+const { Resend } = require("resend");
 
-const transporter = nodemailer.createTransport({
-    service: "gmail",
-
-    auth: {
-        user: process.env.EMAIL_USER,
-        pass: process.env.EMAIL_PASS
-    },
-
-    connectionTimeout: 15000,
-    greetingTimeout: 10000,
-    socketTimeout: 20000,
-
-    pool: true,
-    maxConnections: 2,
-    maxMessages: 50
-});
+const resend = new Resend(process.env.RESEND_API_KEY);
 
 const sendOTP = async (email, otp) => {
     try {
-        const startTime = Date.now();
-
-        const info = await transporter.sendMail({
-            from: `"CodeLens" <${process.env.EMAIL_USER}>`,
+        const { data, error } = await resend.emails.send({
+            from: "CodeLens <onboarding@resend.dev>",
             to: email,
             subject: "CodeLens - Password Reset OTP",
 
@@ -42,10 +25,13 @@ const sendOTP = async (email, otp) => {
             `
         });
 
-        console.log("OTP Email Sent:", info.messageId);
-        console.log("Email Sending Time:", Date.now() - startTime, "ms");
+        if (error) {
+            console.error("Resend Email Error:", error);
+            throw new Error(error.message);
+        }
 
-        return info;
+        console.log("OTP Email Sent:", data.id);
+        return data;
 
     } catch (error) {
         console.error("OTP Email Error:", error.message);
