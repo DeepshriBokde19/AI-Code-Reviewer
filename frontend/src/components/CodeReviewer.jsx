@@ -44,7 +44,7 @@ function App() {
 
       
 const response = await axios.post(
-  "https://ai-code-reviewer-4elw.onrender.com",
+  `${import.meta.env.VITE_API_URL}/ai/get-response`,
   { code }
 );
 
